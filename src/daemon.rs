@@ -1606,6 +1606,35 @@ fn side_word(s: Side) -> &'static str {
     }
 }
 
+/// Show the quality picker (`edgehop view pick`, a rofi menu) on this screen.
+fn spawn_quality_picker() {
+    let exe = std::env::current_exe()
+        .ok()
+        .map(|p| {
+            // Reinstalled while running: the path gains " (deleted)".
+            let s = p
+                .to_string_lossy()
+                .trim_end_matches(" (deleted)")
+                .to_string();
+            PathBuf::from(s)
+        })
+        .unwrap_or_else(|| PathBuf::from("edgehop"));
+    let child = tokio::process::Command::new(exe)
+        .args(["view", "pick"])
+        .envs(crate::hypr::session_env())
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .spawn();
+    match child {
+        Ok(mut c) => {
+            tokio::spawn(async move {
+                let _ = c.wait().await;
+            });
+        }
+        Err(e) => log::warn!("view: can't open the quality picker: {e}"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1814,34 +1843,5 @@ mod tests {
             frac = back => println!("handed back at {frac}"),
             _ = swipes => panic!("never handed back"),
         }
-    }
-}
-
-/// Show the quality picker (`edgehop view pick`, a rofi menu) on this screen.
-fn spawn_quality_picker() {
-    let exe = std::env::current_exe()
-        .ok()
-        .map(|p| {
-            // Reinstalled while running: the path gains " (deleted)".
-            let s = p
-                .to_string_lossy()
-                .trim_end_matches(" (deleted)")
-                .to_string();
-            PathBuf::from(s)
-        })
-        .unwrap_or_else(|| PathBuf::from("edgehop"));
-    let child = tokio::process::Command::new(exe)
-        .args(["view", "pick"])
-        .envs(crate::hypr::session_env())
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .spawn();
-    match child {
-        Ok(mut c) => {
-            tokio::spawn(async move {
-                let _ = c.wait().await;
-            });
-        }
-        Err(e) => log::warn!("view: can't open the quality picker: {e}"),
     }
 }
