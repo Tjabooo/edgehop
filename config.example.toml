@@ -17,6 +17,9 @@ release_keys = ["KEY_LEFTCTRL", "KEY_LEFTALT", "KEY_ESC"]
 
 # Don't cross over while the focused window is fullscreen (games).
 block_when_fullscreen = true
+# Or cross out of games too, but only after pushing against the edge this long (ms):
+# block_when_fullscreen = false
+# fullscreen_edge_delay_ms = 300
 
 # Desktop notifications on crossing: which machine has your input, how to get back.
 notify = true
