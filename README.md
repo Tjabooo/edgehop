@@ -148,6 +148,23 @@ audio_source = ""   # what this machine sends when watched: a sink name, e.g. a 
 
 `capture` and `player` override the commands; see `config.example.toml` for the placeholders. A stream that breaks (recorder missing, monitor gone) shows a notification saying why, and remote view stays on for the next crossing.
 
+**Machine without a monitor (headless server):** give Hyprland a virtual screen and capture it over wlr-screencopy with [wf-recorder](https://github.com/ammen99/wf-recorder) (gpu-screen-recorder only sees real monitors). In `hyprland.lua`:
+
+```lua
+hl.monitor({ output = "VIEW", mode = "2560x1440@60", position = "0x0", scale = "1" })
+hl.on("hyprland.start", function() hl.exec_cmd("hyprctl output create headless VIEW") end)
+```
+
+and in that machine's `config.toml` (NVIDIA shown; use `-c h264_vaapi -d /dev/dri/renderD128` on AMD/Intel):
+
+```toml
+[view]
+capture = ["wf-recorder", "-o", "{monitor}", "-r", "{fps}", "-c", "h264_nvenc",
+           "-p", "preset=p1", "-p", "tune=ull", "-p", "zerolatency=1", "-p", "rc=cbr", "-p", "b={kbps}k",
+           "-m", "h264", "-f", "/dev/stdout", "-y"]
+codec = "h264"
+```
+
 ### Gamepads
 
 Nothing to configure: `edgehop check` lists them as `gamepad` (or `gamepad+rumble`), and `ignore_devices` keeps one at home. While you drive another machine, the pad is grabbed like the keyboard, so games on the local machine stop seeing it. The mirror on the far side exists as long as the link is up; it just sits idle while you're home.
