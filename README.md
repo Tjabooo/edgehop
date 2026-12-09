@@ -87,7 +87,6 @@ address = "192.168.1.30:24801"   # dial the laptop
 | `psk` | (required) | Shared 32-byte key, base64. `edgehop keygen` makes one. Keep the file `chmod 600`. |
 | `release_keys` | `["KEY_LEFTCTRL","KEY_LEFTALT","KEY_ESC"]` | Held together while driving another machine: snap back home. Names are Linux `KEY_*` codes. |
 | `block_when_fullscreen` | `true` | Don't cross over while the focused window is fullscreen. |
-| `fullscreen_edge_delay_ms` | `0` | With `block_when_fullscreen = false`: keep pushing against the edge this long (ms) before crossing while a fullscreen window (a game) is focused, so a flick or edge-scroll in a game doesn't throw you over. |
 | `notify` | `true` | Desktop notifications on crossing: a persistent "Driving …" note on the machine whose input is away, and a short hint on the machine it arrived at, both saying how to get back. |
 | `switch_hint` | none | Your `edgehop switch` keybind (e.g. `"Super+Alt+K"`), named in those notifications. |
 | `ignore_devices` | `[]` | Device names (case-insensitive substring) never captured. |

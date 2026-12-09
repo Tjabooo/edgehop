@@ -597,24 +597,17 @@ impl Daemon {
                 log::debug!("at {side:?} edge but a key/button is held");
                 return;
             }
-            let fullscreen = (self.cfg.block_when_fullscreen
-                || self.cfg.fullscreen_edge_delay_ms > 0)
-                && self.hypr.fullscreen().await;
-            if fullscreen && self.cfg.block_when_fullscreen {
+            if self.cfg.block_when_fullscreen && self.hypr.fullscreen().await {
                 log::debug!("at {side:?} edge but a fullscreen window is focused");
                 return;
             }
-            // Edge delay: keep pushing for a moment before crossing (longer over
-            // a fullscreen game when fullscreen_edge_delay_ms is set).
-            let delay = edge_delay(
-                self.cfg
-                    .peers
-                    .iter()
-                    .find(|p| p.name == peer)
-                    .map_or(0, |p| p.edge_delay_ms),
-                fullscreen,
-                self.cfg.fullscreen_edge_delay_ms,
-            );
+            // Edge delay: keep pushing for a moment before crossing.
+            let delay = self
+                .cfg
+                .peers
+                .iter()
+                .find(|p| p.name == peer)
+                .map_or(0, |p| p.edge_delay_ms);
             if delay > 0 {
                 let now = Instant::now();
                 let first = match &self.edge_push {
@@ -1642,28 +1635,10 @@ fn spawn_quality_picker() {
     }
 }
 
-/// How long to keep pushing against an edge before crossing: the peer's own
-/// delay, or the fullscreen one when a fullscreen window is focused and that's longer.
-fn edge_delay(peer_ms: u64, fullscreen: bool, fullscreen_ms: u64) -> u64 {
-    if fullscreen {
-        peer_ms.max(fullscreen_ms)
-    } else {
-        peer_ms
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::proto::Ev;
-
-    #[test]
-    fn fullscreen_edge_delay_only_over_fullscreen_and_never_shorter() {
-        assert_eq!(edge_delay(150, false, 300), 150);
-        assert_eq!(edge_delay(0, true, 300), 300);
-        assert_eq!(edge_delay(500, true, 300), 500);
-        assert_eq!(edge_delay(0, true, 0), 0);
-    }
 
     /// Live check against a running daemon that lists a peer named "probe"
     /// on its `EDGEHOP_PROBE_SIDE` side (default left). Moves the real cursor:
@@ -1678,7 +1653,6 @@ mod tests {
             psk: std::env::var("EDGEHOP_PROBE_PSK").unwrap(),
             release_keys: vec![],
             block_when_fullscreen: false,
-            fullscreen_edge_delay_ms: 0,
             notify: false,
             switch_hint: None,
             ignore_devices: vec![],
@@ -1779,7 +1753,6 @@ mod tests {
             psk: std::env::var("EDGEHOP_PROBE_PSK").unwrap(),
             release_keys: vec![],
             block_when_fullscreen: false,
-            fullscreen_edge_delay_ms: 0,
             notify: false,
             switch_hint: None,
             ignore_devices: vec![],

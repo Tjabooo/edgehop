@@ -25,11 +25,6 @@ pub struct Config {
     /// Don't cross over while the focused window is fullscreen (games).
     #[serde(default = "yes")]
     pub block_when_fullscreen: bool,
-    /// With `block_when_fullscreen = false`: how long to keep pushing against
-    /// the edge before crossing while a fullscreen window (a game) is focused
-    /// (ms), so a flick or edge-scroll in a game menu doesn't throw you over.
-    #[serde(default)]
-    pub fullscreen_edge_delay_ms: u64,
     /// Show desktop notifications on crossing (which machine has your input,
     /// and how to get it back).
     #[serde(default = "yes")]
