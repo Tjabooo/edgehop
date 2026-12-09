@@ -148,7 +148,7 @@ audio_source = ""   # what this machine sends when watched: a sink name, e.g. a 
 
 `capture` and `player` override the commands; see `config.example.toml` for the placeholders. A stream that breaks (recorder missing, monitor gone) shows a notification saying why, and remote view stays on for the next crossing.
 
-**Machine without a monitor (headless server):** give Hyprland a virtual screen and capture it over wlr-screencopy with [wf-recorder](https://github.com/ammen99/wf-recorder) (gpu-screen-recorder only sees real monitors). Keep `-D`: with damage tracking, cursor moves alone produce no new frames and the stream stutters. In `hyprland.lua`:
+**Machine without a monitor (headless server):** give Hyprland a virtual screen and capture it over wlr-screencopy with [wf-recorder](https://github.com/ammen99/wf-recorder) (gpu-screen-recorder only sees real monitors). Keep `-D` (with damage tracking, cursor moves alone produce no new frames and the stream stutters), pin `-r` to the headless screen's rate (`{fps}` follows the watching screen, e.g. 240, which a CPU copy can't keep up with) and keep `-x bgr0` so the encoder converts colour on the GPU. In `hyprland.lua`:
 
 ```lua
 hl.monitor({ output = "VIEW", mode = "2560x1440@60", position = "0x0", scale = "1" })
@@ -159,7 +159,7 @@ and in that machine's `config.toml` (NVIDIA shown; use `-c h264_vaapi -d /dev/dr
 
 ```toml
 [view]
-capture = ["wf-recorder", "-D", "-o", "{monitor}", "-r", "{fps}", "-c", "h264_nvenc",
+capture = ["wf-recorder", "-D", "-o", "{monitor}", "-r", "60", "-x", "bgr0", "-c", "h264_nvenc",
            "-p", "preset=p1", "-p", "tune=ull", "-p", "zerolatency=1", "-p", "rc=cbr", "-p", "b={kbps}k",
            "-m", "h264", "-f", "/dev/stdout", "-y"]
 codec = "h264"
