@@ -690,7 +690,7 @@ impl Daemon {
         }
         let inhibit = tokio::process::Command::new("systemd-inhibit")
             .args([
-                "--what=idle:sleep",
+                "--what=idle",
                 "--who=edgehop",
                 "--why=Controlling another machine",
                 "--mode=block",
